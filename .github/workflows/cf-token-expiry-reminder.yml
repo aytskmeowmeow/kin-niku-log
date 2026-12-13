@@ -1,6 +1,6 @@
 # Cloudflare API トークン(CD 用)の期限が近い・切れた・読めないとき、issue を起こす。
 # 判定は scripts/cf-token-expiry.sh(SessionStart hook と共用)。
-# 経緯と判断: docs/issues/23-cf-token-scope/(design.md の D9・D10)
+# 仕様: ADR-0016・ADR-0017
 name: Cloudflare API token expiry reminder
 
 on:

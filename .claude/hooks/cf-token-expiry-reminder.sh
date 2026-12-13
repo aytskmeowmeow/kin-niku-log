@@ -4,7 +4,7 @@
 #
 # 登録: .claude/settings.json(matcher なし。startup / resume / clear / compact のすべてで動く)
 # 判定: scripts/cf-token-expiry.sh(定期実行ワークフローと共用)
-# 経緯と判断: docs/issues/23-cf-token-scope/(design.md の D9)
+# 仕様: ADR-0016
 #
 # どんな場合も終了コード 0 で終える(セッションの開始を妨げない)。
 # スクリプトが無い・失敗したときも黙らずに知らせる(リマインドが止まったことに気づけるように)。

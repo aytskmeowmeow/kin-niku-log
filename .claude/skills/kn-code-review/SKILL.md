@@ -21,6 +21,6 @@ description: |
 ## 実行手順
 
 1. `references/rules.md` を読む
-2. design.md / acceptance.md(あれば)/ impl.md と、レビュー対象の差分を読む
+2. design.md / acceptance.md(あれば)/ impl.md、関係する ADR(rules.md の「読むもの」)と、レビュー対象の差分を読む
 3. rules.md の 6 観点を順に全部見る。気づいたものは確度が低くても挙げる
 4. rules.md の「出力形式」で返す。仕様への疑問は指摘とは別に先頭に出す

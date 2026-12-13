@@ -1,6 +1,7 @@
 # main への push と手動実行で、api → web の順に Cloudflare へデプロイする(CD)。
 # main 以外からの手動実行は、デプロイ前の確認(check ジョブ)までで終わる。
-# 仕様: docs/issues/24-cd/design.md(D1〜D21)・docs/issues/32-cd-auto-rollback/design.md(D1〜D18)/ 運用: docs/operations/deploy.md
+# 仕様: ADR-0011・ADR-0015・ADR-0018・ADR-0019・ADR-0020・ADR-0021・ADR-0022・ADR-0023・ADR-0025・ADR-0026・ADR-0027・ADR-0028・ADR-0029・
+#       ADR-0030・ADR-0031・ADR-0032・ADR-0033・ADR-0034・ADR-0035・ADR-0036・ADR-0037(索引は docs/adr/active/README.md)/ 運用: docs/operations/deploy.md
 name: Deploy
 
 on:
@@ -27,7 +28,7 @@ env:
   CF_SEND_TELEMETRY: "false"
 
 jobs:
-  # デプロイ前の確認(D5)とビルド(D4)。Environment なし・トークンなし。すべての起動で動く
+  # デプロイ前の確認(ADR-0022)とビルド(ADR-0021)。Environment なし・トークンなし。すべての起動で動く
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -95,7 +96,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # デプロイとデプロイ後の確認。main だけ。api → api の確認 → web → web の確認(D3・D14)。
+  # デプロイとデプロイ後の確認。main だけ。api → api の確認 → web → web の確認(ADR-0020)。
   # 失敗を成功に変える continue-on-error は使わない。どこかで失敗したら後の step は動かないが、
   # ロールバックの step(if: failure())だけは失敗の後に動く。issue を作るのは別ジョブ report-rollback。
   # cf や確認が応答しないまま止まっても、ジョブの時間切れ(40 分)より先に step が失敗してロールバックが動くよう、
@@ -156,7 +157,7 @@ jobs:
             fi
           done
 
-      # デプロイの前に、戻し先(その Worker の今の先頭のデプロイの ID と versions)を取る(#32 D11)。
+      # デプロイの前に、戻し先(その Worker の今の先頭のデプロイの ID と versions)を取る(ADR-0036)。
       # 取れなければここで失敗し、デプロイには進まない。一覧の JSON には author_email などが含まれるので、
       # ログと出力には ID と versions だけを出す
       - name: Record api's current deployment
@@ -177,7 +178,7 @@ jobs:
             echo "id=${id}"
           } >>"${GITHUB_OUTPUT}"
 
-      # デプロイの前後で最新のデプロイの ID を比べ、何も上げずに終わった cf deploy を失敗にする(#24 D18)。
+      # デプロイの前後で最新のデプロイの ID を比べ、何も上げずに終わった cf deploy を失敗にする(ADR-0029)。
       # 前の ID は「Record api's current deployment」で取ったもの
       - name: Deploy api
         id: deploy_api
@@ -198,7 +199,7 @@ jobs:
             exit 1
           fi
 
-      # SIMULATE は手動実行の入力 simulate_check_failure(push では空)。デプロイ直後の 1 回目の確認だけに効く(#32 D6・D15)
+      # SIMULATE は手動実行の入力 simulate_check_failure(push では空)。デプロイ直後の 1 回目の確認だけに効く(ADR-0035)
       - name: Smoke test api
         id: smoke_api
         timeout-minutes: 12
@@ -260,7 +261,7 @@ jobs:
           fi
           bash scripts/cd/smoke.sh web "${WEB_URL}"
 
-      # ロールバックの対象を 1 か所で決める(#32 D1・D2)。api の deploy か smoke が失敗 → api(web はまだデプロイしていない)、
+      # ロールバックの対象を 1 か所で決める(ADR-0030・ADR-0031)。api の deploy か smoke が失敗 → api(web はまだデプロイしていない)、
       # web の deploy か smoke が失敗 → web(api は戻さない)、それ以外(戻し先の記録の失敗など)→ target が空(その Worker はまだデプロイしていない)。
       # 戻し先の JSON は ID と versions だけ(「Record … current deployment」の出力をそのまま渡す)
       - name: Decide the rollback target
@@ -292,7 +293,7 @@ jobs:
             echo "prior=${prior}"
           } >>"${GITHUB_OUTPUT}"
 
-      # デプロイか確認が失敗した Worker だけを、デプロイの前のバージョンに戻す(#32 D1・D2)。
+      # デプロイか確認が失敗した Worker だけを、デプロイの前のバージョンに戻す(ADR-0030・ADR-0031)。
       # 結果(戻した・戻せなかった・戻したが確認が通らない・戻すものが無い)は rollback.sh が出力し、この step は失敗にしない
       - name: Roll back
         id: rollback
@@ -308,7 +309,7 @@ jobs:
           PRIOR: ${{ steps.rollback_target.outputs.prior }}
         run: bash ../../scripts/cd/rollback.sh "${TARGET}" "${WORKER}" "${PRIOR}" "${CHECK_URL}"
 
-  # 戻せなかったとき・戻したが確認が通らないときに、運用の issue を作る(開いていればコメントする)(#32 D5・D7〜D9・D13・D17)。
+  # 戻せなかったとき・戻したが確認が通らないときに、運用の issue を作る(開いていればコメントする)(ADR-0017・ADR-0034・ADR-0037)。
   # 作りは cf-token-expiry-reminder.yml と同じ。issues: write はこのジョブにだけ付ける。
   # 動く条件: ロールバックの対象があり(rollback_target が空でない)、結果が rolled_back / not_needed 以外。
   # 結果が空(ロールバックの step が結果を出さずに止まった。時間切れなど)も「戻せたか分からない」として動く。

@@ -13,6 +13,7 @@
 
 - GitHub issue のあるタスク: `docs/issues/<番号>-<slug>/`
 - issue にしないタスク(エージェント運用など): `docs/<slug>/`
+- プロジェクトの今の仕様(ADR): `docs/adr/`。タスクが終わった後の仕様の正はここ(タスクの途中の扱いと運用は `docs/adr/README.md`)
 
 ## サブエージェント
 

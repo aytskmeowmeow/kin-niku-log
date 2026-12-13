@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# デプロイ後の確認が失敗した Worker を、デプロイ前のバージョンに戻す(#32 D1〜D5・D15・D18)。
+# デプロイ後の確認が失敗した Worker を、デプロイ前のバージョンに戻す(ADR-0030・ADR-0031・ADR-0032・ADR-0033・ADR-0034・ADR-0035)。
 # 使い方: scripts/cd/rollback.sh <api|web> <Worker 名> <戻し先の JSON(current-deployment.sh の出力)> <確認の URL>
 # 手順: 今の先頭を取る → 戻し先と同じなら何もしない → deployments create で戻す(強制しない)
 #       → 一覧を読み直して確かめる → 戻した後の確認(smoke.sh)
@@ -125,7 +125,7 @@ if [ "${after_id}" = "${now_id}" ] || [ "${after_versions}" != "${prior_versions
 fi
 echo "判定: 戻せた(先頭が新しく増え、versions が戻し先と同じ)"
 
-# 5. 戻した後の確認(入力の失敗扱いは効かない。D15)
+# 5. 戻した後の確認(入力の失敗扱いは効かない。ADR-0035)
 if bash "${here}/smoke.sh" "${target}" "${url}"; then
   finish rolled_back "${prior_version_ids}"
 fi

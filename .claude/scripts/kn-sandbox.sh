@@ -107,6 +107,7 @@ is_forbidden_path() {
   case "$name" in claude.md | claude.local.md) return 0 ;; esac
   [ "$lower" = ".mcp.json" ] && return 0
   case "$lower" in
+    docs/adr/*) return 0 ;;
     docs/*) case "$name" in design.md | acceptance.md | impl.md) return 0 ;; esac ;;
   esac
   return 1
@@ -301,7 +302,7 @@ cmd_collect() {
     [ "$newmode" = "120000" ] && links+=("$p")
   done < <(snapgit diff-index --cached --raw --no-renames -z "$base")
   if [ ${#bad[@]} -gt 0 ]; then
-    die "取り込めないパス(受け入れ要件・.claude/・CLAUDE.md・CLAUDE.local.md・.mcp.json・タスクの文書)に触れる変更があるので、何も取り込みません。run --continue で kn-implementer に戻させてから collect し直してください: ${bad[*]}"
+    die "取り込めないパス(受け入れ要件・.claude/・CLAUDE.md・CLAUDE.local.md・.mcp.json・タスクの文書・ADR)に触れる変更があるので、何も取り込みません。run --continue で kn-implementer に戻させてから collect し直してください: ${bad[*]}"
   fi
   if [ ${#links[@]} -gt 0 ]; then
     die "シンボリックリンクの追加・変更があるので、何も取り込みません。run --continue で kn-implementer に戻させてから collect し直してください: ${links[*]}"

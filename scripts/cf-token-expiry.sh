@@ -3,7 +3,7 @@
 #
 # 呼び出し元: .claude/hooks/cf-token-expiry-reminder.sh(SessionStart hook)と
 # .github/workflows/cf-token-expiry-reminder.yml(定期実行)。判定はここだけに置く。
-# 経緯と判断は docs/issues/23-cf-token-scope/ を参照。
+# 仕様は ADR-0016 を参照。
 #
 # 使い方: scripts/cf-token-expiry.sh [運用文書のパス]
 #   運用文書のパスを省くと、このスクリプトの場所から求めたリポジトリのルートの
