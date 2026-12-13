@@ -42,8 +42,8 @@ AI エージェント活用ワークフローのブラッシュアップも目�
 
 ### 前提
 
-- Bun がインストール済みであること(パッケージマネージャー / モノレポのタスク実行に使う)
-- Node 22.23.5(ルート `package.json` の `volta` で固定。[Volta](https://volta.sh/) の利用を推奨。
+- Bun 1.4.4 がインストール済みであること(パッケージマネージャー / モノレポのタスク実行に使う。版はルート `package.json` の `packageManager` で指定。`bun.lock` の形式が新しいため、古い Bun では読めないおそれがある)
+- Node 22.24.0(ルート `package.json` の `volta` で固定。[Volta](https://volta.sh/) の利用を推奨。
   Volta があればこのリポジトリ配下で自動的に該当バージョンが使われる)
 - Neon のプロジェクトにアクセスでき、接続文字列(pooled / direct)を取得できること
 
