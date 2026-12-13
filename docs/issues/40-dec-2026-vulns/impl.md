@@ -16,7 +16,7 @@
 | I5. ws と esbuild を `overrides` で直す | 完了 | ルートの `overrides` に `"ws": "8.23.2"` と `"@esbuild-kit/core-utils": { "esbuild": "0.25.12" }` を足した。lock の ws は 8.23.2 の 1 つだけになり、esbuild 0.18.20 の入れ子のエントリは消えた。lock の `lockfileVersion` は 1 → 3 |
 | I6. `docs/project-overview.md` に Bun の固定と overrides を書く | 完了 | 「リポジトリの現状」の表に「Bun」「依存の `overrides`」の行を足した(design.md D6) |
 | I7. 検証 | 完了 | 「検証の結果」のとおり |
-| I8. CI の check ジョブの手動実行 | 未着手 | push の後に行う |
+| I8. CI の check ジョブの手動実行 | 完了 | 2026-12-13 にユーザーがこのブランチから実行(run 49071768914。gh の書き込みガードによりメインは実行できなかった)。check ジョブは成功。`actions/setup-node` が 22.24.0 を入れ(`node: v22.24.0`)、Bun 1.4.4 の `bun install --frozen-lockfile` が v3 の lock で通り、api・web の build と成果物のアップロードまで成功した。deploy ジョブは main 以外のためスキップ |
 
 ## 構成
 
@@ -92,7 +92,7 @@
 - ブラウザでの画面の確認はしていない。HTTP の応答とモジュールの変換、HMR の WebSocket のハンドシェイクで代えた。外から見た振る舞いを変える変更ではないため
 - ws 8.23.2 が Worker への WebSocket の中継で動くことは確かめていない。アプリに WebSocket の口が無く、比べる手段が無いため(design.md R4)
 - ws と esbuild の override は、親パッケージを上げるときに外す必要がある(`docs/project-overview.md` に記録)
-- `deploy.yml` は PR では動かない。CI での Node 22.24.0 の動作は、push の後にこのブランチから手動実行して(main 以外からの実行は、トークンを使わない check ジョブまでで終わる)確かめ、本番へのデプロイはマージ後の CD で確かめる
+- `deploy.yml` は PR では動かない。CI での Node 22.24.0 の動作は、このブランチからの手動実行(main 以外からの実行は、トークンを使わない check ジョブまでで終わる)で確かめた(I8)。本番へのデプロイはマージ後の CD で確かめる
 
 ## レビュー指摘と対応
 
