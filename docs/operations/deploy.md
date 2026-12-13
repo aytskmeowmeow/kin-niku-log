@@ -123,7 +123,7 @@ CD が使えないとき(トークンの期限切れ・障害時)の予備。人
 注意:
 
 - web と api は別々にデプロイされる。片方だけ戻すか、両方戻すかは状況で判断する
-- CD は `cf workers deployments create` で戻す(本番での確認はマージ後)。手で `cf`(`cf workers versions list` / `cf workers deployments create`)を使う場合は、その時だけ人間が `cf auth login` でログインする
+- CD は `cf workers deployments create` で戻す(2026-11-24 に本番で確認。CD のトークンの権限で通った)。手で `cf`(`cf workers versions list` / `cf workers deployments create`)を使う場合は、その時だけ人間が `cf auth login` でログインする
 
 ## 手動デプロイと CD の関係
 
