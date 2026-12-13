@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# デプロイ後の確認(D6・D14)。
+# デプロイ後の確認(ADR-0023)。ADR-0006・ADR-0007・ADR-0008 の本番での確認を兼ねる。
 # 使い方: scripts/cd/smoke.sh <api|web> <URL(末尾のスラッシュなし)>
 # 確認ごとに、通るまで最大 SMOKE_ATTEMPTS 回、SMOKE_INTERVAL 秒間隔で繰り返す。最後まで通らなければ終了コード 1。
 # 環境変数(ローカルの検証用。ワークフローでは上書きしない):

@@ -141,7 +141,7 @@ users.delete('/:id', ...)                        // DELETE /users/:id
 ローカル開発中のみ `http://localhost:8080/doc` で `openapi.yaml` のエンドポイントを確認できる。
 `/users` は `openapi.yaml` に残っているので Swagger UI には表示されるが、ルート登録を外したため呼ぶと 404 になる(#20)。
 スキーマ本体は `http://localhost:8080/openapi.yaml` で配信される(`openapi.yaml` を `?raw` で取り込んでいる)。
-`/doc` と `/openapi.yaml` は本番ビルドでは登録しない(サンプルの users API の構造を外に見せないため。#20 の決定は `docs/issues/20-initial-deploy/design.md` の D9 を参照)。
+`/doc` と `/openapi.yaml` は本番ビルドでは登録しない(サンプルの users API の構造を外に見せないため。ADR-0007)。
 
 ---
 

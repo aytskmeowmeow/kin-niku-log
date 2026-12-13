@@ -1,7 +1,7 @@
 # デプロイ(CD・手動デプロイ・ロールバック)
 
 web(Worker `kin-niku-log`)と api(Worker `kin-niku-log-api`)を Cloudflare Workers へデプロイする仕組みと手順。
-決定の経緯は [`docs/issues/24-cd/design.md`](../issues/24-cd/design.md)(自動ロールバックは [`docs/issues/32-cd-auto-rollback/design.md`](../issues/32-cd-auto-rollback/design.md))、実装の方針は同じ場所の `impl.md` を参照。
+仕様は ADR(CD は ADR-0018・ADR-0019・ADR-0020・ADR-0021・ADR-0022・ADR-0023・ADR-0025・ADR-0026・ADR-0027・ADR-0028・ADR-0029、自動ロールバックは ADR-0030・ADR-0031・ADR-0032・ADR-0033・ADR-0034・ADR-0035・ADR-0036・ADR-0037。索引は [`docs/adr/active/README.md`](../adr/active/README.md))。
 CD で使う Cloudflare API トークンの仕様と入れ替えは [`cloudflare-api-token.md`](cloudflare-api-token.md)。
 
 **トークンの値とアカウント ID は、この文書・issue・ログに書かない。**
@@ -51,7 +51,7 @@ CD で使う Cloudflare API トークンの仕様と入れ替えは [`cloudflare
 
 確認ごとに、通るまで最大 10 回・6 秒間隔で再試行し、通らなければワークフローを失敗にする。
 
-- 既知の制約: デプロイ直後に古い版が応答すると、404 や許可ヘッダーが無いことの確認は、新しい版が壊れていても通りうる。受け入れ済み(#24 の design.md の D20)
+- 既知の制約: デプロイ直後に古い版が応答すると、404 や許可ヘッダーが無いことの確認は、新しい版が壊れていても通りうる。受け入れ済み(ADR-0023)
 
 ### デプロイが行われたことの確認
 
@@ -59,7 +59,7 @@ CD で使う Cloudflare API トークンの仕様と入れ替えは [`cloudflare
 
 ### 自動ロールバック
 
-デプロイ後の確認(またはデプロイの step)が失敗すると、その Worker を、このワークフローがデプロイする前のバージョンに自動で戻す(仕様は [`docs/issues/32-cd-auto-rollback/design.md`](../issues/32-cd-auto-rollback/design.md))。
+デプロイ後の確認(またはデプロイの step)が失敗すると、その Worker を、このワークフローがデプロイする前のバージョンに自動で戻す(仕様は ADR-0030・ADR-0031・ADR-0032・ADR-0033・ADR-0034・ADR-0035・ADR-0036)。
 
 - きっかけ: デプロイ後の確認の失敗。デプロイの step が失敗したが、新しいデプロイが作られていた場合も戻す(各 Worker の前後で先頭のデプロイの ID を比べて判断する)
 - 範囲: 失敗した Worker だけ。api の確認が失敗したら api だけ(web はデプロイしていない)、web の確認が失敗したら web だけ戻す(api は戻さない)
@@ -128,5 +128,4 @@ CD が使えないとき(トークンの期限切れ・障害時)の予備。人
 ## 手動デプロイと CD の関係
 
 - 通常のデプロイは CD で行う。手動デプロイは、CD が使えないときの予備
-- 手動デプロイの手順は、#20 の初回デプロイの手順(`docs/issues/20-initial-deploy/impl.md` の「デプロイ手順」)を CD に合わせて直したもの。#20 の文書はタスクの記録として残し、直さない
 - 手動でデプロイしても、次に main の CD が動くと、その時点の main で上書きされる

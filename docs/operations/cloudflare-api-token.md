@@ -1,7 +1,7 @@
 # Cloudflare API トークン(CD 用)の運用
 
 GitHub Actions からのデプロイ(CD、#24)で使う Cloudflare API トークンの仕様と、発行・入れ替えの手順。
-決定の経緯は [`docs/issues/23-cf-token-scope/design.md`](../issues/23-cf-token-scope/design.md) を参照。
+仕様は ADR-0011・ADR-0012・ADR-0013・ADR-0014・ADR-0015・ADR-0016(索引は [`docs/adr/active/README.md`](../adr/active/README.md))。
 
 **トークンの値とアカウント ID は、この文書・issue・ログに書かない。**
 
@@ -17,15 +17,15 @@ GitHub Actions からのデプロイ(CD、#24)で使う Cloudflare API トーク
 
 ## トークンの仕様
 
-| 項目 | 内容 | 出典 |
+| 項目 | 内容 | ADR |
 |---|---|---|
-| 種類 | Account API トークン(`cfat_` で始まる) | D1 |
-| 権限 | Worker `kin-niku-log` と `kin-niku-log-api` の **Editor** だけ(Workers プロダクト全体には付けない) | D2 |
-| 有効期限 | 発行日から 90 日 | D3 |
-| IP 制限 | なし(GitHub ホストランナーの IP は固定でないため) | D3 |
-| 保管場所 | GitHub の Environment `production` の Environment secrets(`CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID`)。Deployment branches は `main` だけ | D7 |
+| 種類 | Account API トークン(`cfat_` で始まる) | ADR-0011 |
+| 権限 | Worker `kin-niku-log` と `kin-niku-log-api` の **Editor** だけ(Workers プロダクト全体には付けない) | ADR-0011 |
+| 有効期限 | 発行日から 90 日 | ADR-0012 |
+| IP 制限 | なし(GitHub ホストランナーの IP は固定でないため) | ADR-0012 |
+| 保管場所 | GitHub の Environment `production` の Environment secrets(`CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID`)。Deployment branches は `main` だけ | ADR-0015 |
 
-- 権限は 2 つの Worker の Editor だけで足りる(2026-11-23 に #24 の CD で確認)。`cf deploy` と、CD がデプロイの前後に呼ぶ `cf workers deployments list` の両方が通った。自動ロールバック(#32)で使う `cf workers deployments create` も、2026-11-24 に同じ権限で通った。読み取り系の権限は足していない(#23 D6、#24 D19)
+- 権限は 2 つの Worker の Editor だけで足りる(2026-11-23 に #24 の CD で確認)。`cf deploy` と、CD がデプロイの前後に呼ぶ `cf workers deployments list` の両方が通った。自動ロールバック(#32)で使う `cf workers deployments create` も、2026-11-24 に同じ権限で通った。読み取り系の権限は足していない(ADR-0011)
 - 失効のタイミングは、**終了日の日本時間 23:59:59**(確認済み)。初回の発行(終了日 2027-02-14)で、トークンの Summary の JSON の `expires_on` が `2027-02-14T14:59:59Z` だった。ダッシュボードで選んだ終了日を、ブラウザのタイムゾーン(日本時間)の終わりに直していると考えられる。リマインドも今日の日付を日本時間で数え、終了日の当日は「最終日」、翌日から「過ぎた」として知らせる
 
 ## 初回の発行
@@ -36,9 +36,9 @@ GitHub Actions からのデプロイ(CD、#24)で使う Cloudflare API トーク
 4. 作成し、表示されたトークンの値をコピーする(値は一度しか表示されない)。トークンの Summary の JSON の `expires_on` が **`<終了日>T14:59:59Z`(終了日の日本時間 23:59:59)** かを確かめる。違っていたら(例: 日本時間以外のタイムゾーンのブラウザで発行した)、リマインドの判定(`scripts/cf-token-expiry.sh`)とこの文書を直す必要があるので、Claude に伝える
 5. GitHub のリポジトリの **Settings → Environments → New environment** で `production` を作る
    - Deployment branches and tags: **Selected branches and tags** にし、`main` だけを足す
-   - Required reviewers は、アプリのデプロイには付けない(#24 の D8。承認を挟むのは本番マイグレーションだけ)
+   - Required reviewers は、アプリのデプロイには付けない(ADR-0025。承認を挟むのは本番マイグレーションだけ)
 6. `production` の **Environment secrets** に `CLOUDFLARE_API_TOKEN`(4 の値)と `CLOUDFLARE_ACCOUNT_ID` を登録する。アカウント ID は `cloudflare.config.ts` などリポジトリのファイルに書かない
-7. カレンダーに、**終了日の 14 日前から終了日まで** の期間の予定を 1 件入れる(D11)。この期間のどこかで入れ替える
+7. カレンダーに、**終了日の 14 日前から終了日まで** の期間の予定を 1 件入れる(ADR-0016)。この期間のどこかで入れ替える
 8. この文書の「有効期限」の行を終了日に更新し、main にマージする
 
 ## 入れ替え(期限前)
@@ -71,13 +71,13 @@ CD のトークンは Worker を作れない(作成には Workers プロダク�
 
 ## ローカルの認証情報
 
-- **ふだんは `cf auth logout` でログアウトしておく**(CD が動くので、ローカルの `cf` の OAuth ログイン(ほぼ全スコープ)は常には要らない)。Worker の作成、シークレットの登録、障害時の手動デプロイなど、必要なときだけ人間が `cf auth login` でログインし、終わったらログアウトする(D4)
+- **ふだんは `cf auth logout` でログアウトしておく**(CD が動くので、ローカルの `cf` の OAuth ログイン(ほぼ全スコープ)は常には要らない)。Worker の作成、シークレットの登録、障害時の手動デプロイなど、必要なときだけ人間が `cf auth login` でログインし、終わったらログアウトする(ADR-0013)
 - ログインの頻度や手間が問題になったら、スコープを絞ったログイン(`cf auth login --scopes ...`)を検討する
 - この文書と [`deploy.md`](deploy.md) の `cf` は、Cloudflare の CLI のこと。グローバルには入れておらず、各アプリの依存に入っている。`apps/api` などのディレクトリで `node_modules/.bin/cf` として呼ぶ(シェルに同じ名前のエイリアスや関数があると、`cf` だけではそちらが動く)
 
 ## リマインドの仕組み
 
-期限の 14 日前から、次の 3 つで知らせる(D8・D9・D11)。
+期限の 14 日前から、次の 3 つで知らせる(ADR-0016)。
 
 | 仕組み | 動くとき | 知らせ方 |
 |---|---|---|

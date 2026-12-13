@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Worker の今の先頭のデプロイ(ID と versions)を、1 行の JSON で標準出力に出す(#32 D2・D3)。
+# Worker の今の先頭のデプロイ(ID と versions)を、1 行の JSON で標準出力に出す(ADR-0031・ADR-0032・ADR-0036)。
 # 使い方: scripts/cd/current-deployment.sh <Worker 名>
 # 出力: {"id":"...","versions":[{"version_id":"...","percentage":100}]}(versions は version_id 順)
 # 一覧の JSON には author_email などが含まれるので、ID と versions 以外は出さない。
