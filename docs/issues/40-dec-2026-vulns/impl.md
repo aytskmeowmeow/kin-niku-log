@@ -16,7 +16,8 @@
 | I5. ws と esbuild を `overrides` で直す | 完了 | ルートの `overrides` に `"ws": "8.23.2"` と `"@esbuild-kit/core-utils": { "esbuild": "0.25.12" }` を足した。lock の ws は 8.23.2 の 1 つだけになり、esbuild 0.18.20 の入れ子のエントリは消えた。lock の `lockfileVersion` は 1 → 3 |
 | I6. `docs/project-overview.md` に Bun の固定と overrides を書く | 完了 | 「リポジトリの現状」の表に「Bun」「依存の `overrides`」の行を足した(design.md D6) |
 | I7. 検証 | 完了 | 「検証の結果」のとおり |
-| I8. CI の check ジョブの手動実行 | 完了 | 2026-12-13 にユーザーがこのブランチから実行(run 49071768914。gh の書き込みガードによりメインは実行できなかった)。check ジョブは成功。`actions/setup-node` が 22.24.0 を入れ(`node: v22.24.0`)、Bun 1.4.4 の `bun install --frozen-lockfile` が v3 の lock で通り、api・web の build と成果物のアップロードまで成功した。deploy ジョブは main 以外のためスキップ |
+| I8. CI の check ジョブの手動実行 | 完了 | 2026-12-13 にユーザーが `fix/40-dec-2026-vulns`(PR #41 の head の bfe83f8。マージコミット ea898d0 と tree が同じ)から実行(run 49071768914。gh の書き込みガードによりメインは実行できなかった)。check ジョブは成功。`actions/setup-node` が 22.24.0 を入れ(`node: v22.24.0`)、Bun 1.4.4 の `bun install --frozen-lockfile` が v3 の lock で通り、lint・check-types・api / web の build・dry-run deploy・api のバンドルの検査・成果物のアップロードまで成功した。deploy ジョブは main 以外のためスキップ |
+| I9. マージ後の本番へのデプロイの確認 | 完了 | 2026-12-13。PR #41 のマージで動いた CD(run 49071887834)が成功。下の「マージ後の確認」 |
 
 ## 構成
 
@@ -92,7 +93,42 @@
 - ブラウザでの画面の確認はしていない。HTTP の応答とモジュールの変換、HMR の WebSocket のハンドシェイクで代えた。外から見た振る舞いを変える変更ではないため
 - ws 8.23.2 が Worker への WebSocket の中継で動くことは確かめていない。アプリに WebSocket の口が無く、比べる手段が無いため(design.md R4)
 - ws と esbuild の override は、親パッケージを上げるときに外す必要がある(`docs/project-overview.md` に記録)
-- `deploy.yml` は PR では動かない。CI での Node 22.24.0 の動作は、このブランチからの手動実行(main 以外からの実行は、トークンを使わない check ジョブまでで終わる)で確かめた(I8)。本番へのデプロイはマージ後の CD で確かめる
+- `deploy.yml` は PR では動かない。CI での Node 22.24.0 の動作は、`fix/40-dec-2026-vulns`(bfe83f8)からの手動実行(main 以外からの実行は、トークンを使わない check ジョブまでで終わる)で確かめた(I8)。本番へのデプロイもマージ後の CD で確かめた(I9)
+
+## マージ後の確認(2026-12-13)
+
+PR #41 は 2026-12-13 05:29(UTC)にマージされ、main への push で CD(run 49071887834)が動いた。メインがログを読んで確かめた。
+
+| 項目 | 結果 |
+|---|---|
+| ジョブ | `check`・`deploy` とも成功。`report-rollback` はスキップ(ロールバックは起きていない) |
+| Node・Bun | `check`・`deploy` とも `node: v22.24.0`、`bun install v1.4.4` の `--frozen-lockfile` が通った(v3 の lock を読めた) |
+| api | `Current Version ID: ec43685a-d2eb-47ea-a3e9-ae6191be1719`。デプロイの ID は before `95edadab-e5a5-4398-8706-d5370fc9889c` → after `1801aae9-c01f-4006-a513-da594d0dac98`(新しいデプロイが作られた)。スモークテストは `/health` 200、`/doc`・`/openapi.yaml` 404、許可オリジン以外に CORS ヘッダーなし、のすべてが ok |
+| web | `Current Version ID: f7703969-940e-4409-8dae-29ba6a6f0e9a`。デプロイの ID は before `aa8f3608-1fb6-4e94-a8c3-763e9adbe635` → after `d28f2626-4265-4ac5-9870-02cc14e8e1c1`(新しいデプロイが作られた)。スモークテストは `GET /` 200 で ok |
+| 警告 | `actions/download-artifact` の中で `DEP0005`(`Buffer()` の非推奨)が出た。`actions/download-artifact` は前回の CD(run 49067841856)と同じ SHA(9000827…)のままで(このタスクの `deploy.yml` の差分は `node-version` の 2 行だけ)、`setup-node` で入れた Node ではなくランナーに同梱の Node で動く。前回も同じ 2 件が出ていて、このタスクの変更とは関係ない |
+
+- PR #41 のマージでブランチが消された後、メインが記録のコミットを push して、リモートに `fix/40-dec-2026-vulns` を作り直してしまった。ユーザーの了承を得てリモートから消し、記録はマージ後の main から切った `docs/40-post-merge` で出し直した
+- PR #41 の本文の design.md・acceptance.md・impl.md へのリンクは、消したブランチを指しているため切れている。main の同じパスで読める
+- `@cloudflare/vite-plugin` と `cf` の GA 版への移行の issue を作るか(design.md D6 で PR に回した提案)は、ユーザーの判断待ち
+
+### レビュー(マージ後の記録、2026-12-13、コード、5 件: 実装判断 4 / 仕様・設計 1)
+
+- **指摘:** I8 などの「このブランチ」が、記録を出す `docs/40-post-merge` を指すように読める(実装判断)
+  - **対応:** ブランチ名と SHA(`fix/40-dec-2026-vulns` の bfe83f8)を明記した
+  - **状態:** 対応済み
+- **指摘:** `DEP0005` を Node の版の比較で無関係としているが、`actions/download-artifact` はランナー同梱の Node で動く(実装判断)
+  - **対応:** 根拠を、action の SHA が変わっていないことと、ランナー同梱の Node で動くことに差し替えた
+  - **状態:** 対応済み
+- **指摘:** I8 に、CI で lint・check-types・dry-run deploy なども通ったことが書かれていない(実装判断)
+  - **対応:** 書き足した
+  - **状態:** 対応済み
+- **指摘:** デプロイの前後の ID が残っていない(実装判断)
+  - **対応:** api・web の行に before → after を書き足した
+  - **状態:** 対応済み
+- **指摘:** D6 で PR に回した GA 版への移行の issue の提案の結果が記録に無い(仕様・設計)
+  - **対応:** 「判断待ち」と書き、ユーザーに確認した
+  - **状態:** ユーザーの判断待ち
+- lint 化の候補: なし
 
 ## レビュー指摘と対応
 
