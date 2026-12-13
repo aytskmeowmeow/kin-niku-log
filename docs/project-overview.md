@@ -90,6 +90,8 @@ scaffold 各レイヤーの繋がりは [sample-users-crud.md](./sample-users-cr
 | ローカル開発の DB | Neon ブランチ(接続文字列は `apps/api/.dev.vars`)。`docker-compose.yml` は廃止。当面は `production` ブランチを開発にも使う(#1 の決定) |
 | マイグレーション | `drizzle-kit`(`apps/api/drizzle.config.ts` が `.dev.vars` を読み、`DATABASE_URL_DIRECT` を優先、無ければ `DATABASE_URL`) |
 | Node | Volta でルート `package.json` に 22.23.5 を固定 |
+| Bun | 1.4.4。ルート `package.json` の `packageManager` で指定し(ローカルでは強制されない)、`deploy.yml` で固定。`bun.lock` は入れ子の `overrides` を記録するため `lockfileVersion` 3 で、古い Bun では読めないおそれがある(#40) |
+| 依存の `overrides` | ルート `package.json`。`zod`: 二重解決を防ぐ(#16)。`ws`: `@cloudflare/vite-plugin`(beta 版)と、プラグインと `cf` がそれぞれ引き込む miniflare が、脆弱な 8.21.0 に固定しているため。プラグインと `cf` の両方を ws 8.23.1 以上を使う版に上げたら、`bun audit` で確かめてから外す(#40)。`@esbuild-kit/core-utils` の下の `esbuild`: drizzle-kit が引き込む(実行はされない)脆弱な 0.18 を上げるため。drizzle-kit が `@esbuild-kit` を外したら外す(#40) |
 | `package.json` の `name` | `kin-niku-log` |
 | CI/CD | CD(GitHub Actions による main へのマージ時の自動デプロイ)を導入済み(#24 で導入)。PR 時の CI は未設定(Phase 2 で導入) |
 
