@@ -25,7 +25,7 @@ GitHub Actions からのデプロイ(CD、#24)で使う Cloudflare API トーク
 | IP 制限 | なし(GitHub ホストランナーの IP は固定でないため) | D3 |
 | 保管場所 | GitHub の Environment `production` の Environment secrets(`CLOUDFLARE_API_TOKEN` と `CLOUDFLARE_ACCOUNT_ID`)。Deployment branches は `main` だけ | D7 |
 
-- 権限は 2 つの Worker の Editor だけで足りる(2026-11-23 に #24 の CD で確認)。`cf deploy` と、CD がデプロイの前後に呼ぶ `cf workers deployments list` の両方が通った。読み取り系の権限は足していない(#23 D6、#24 D19)
+- 権限は 2 つの Worker の Editor だけで足りる(2026-11-23 に #24 の CD で確認)。`cf deploy` と、CD がデプロイの前後に呼ぶ `cf workers deployments list` の両方が通った。自動ロールバック(#32)で使う `cf workers deployments create` も、2026-11-24 に同じ権限で通った。読み取り系の権限は足していない(#23 D6、#24 D19)
 - 失効のタイミングは、**終了日の日本時間 23:59:59**(確認済み)。初回の発行(終了日 2027-02-14)で、トークンの Summary の JSON の `expires_on` が `2027-02-14T14:59:59Z` だった。ダッシュボードで選んだ終了日を、ブラウザのタイムゾーン(日本時間)の終わりに直していると考えられる。リマインドも今日の日付を日本時間で数え、終了日の当日は「最終日」、翌日から「過ぎた」として知らせる
 
 ## 初回の発行
