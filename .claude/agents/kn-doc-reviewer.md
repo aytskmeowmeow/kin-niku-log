@@ -11,6 +11,7 @@ tools: Read, Grep, Glob, Bash
 
 1. kn-task-docs スキルの `references/rules.md`(`.claude/skills/kn-task-docs/references/rules.md`)。特に「3 文書の役割」「acceptance.md」「design.md ↔ impl.md レビューの観点」
 2. 委譲プロンプトで渡された design.md と、レビュー対象(acceptance.md / impl.md)
+3. `docs/adr/active/README.md`(有効な ADR の索引)と、design.md の前提が参照する ADR
 
 ## 観点
 
