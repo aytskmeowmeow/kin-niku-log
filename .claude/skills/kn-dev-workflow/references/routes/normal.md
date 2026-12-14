@@ -1,16 +1,16 @@
-# ルート: 通常のフロー
+# ルート: 通常のフロー [kn-dev-route-normal]
 
-**対象:** 新しく始めるタスクのうち、運用ルートに当たらないもの。既存タスクの中で仕様の変更を伴い、アプリのコード・振る舞いにも触れる修正と、他のルートから戻したタスクもここで扱う(判断の基準と例は `SKILL.md` の「ルートの判断の基準」と「実行手順」)。
+**対象:** 新しく始めるタスクのうち、運用ルートに当たらないもの。既存タスクの中で仕様の変更を伴い、アプリのコード・振る舞いにも触れる修正と、他のルートから戻したタスクもここで扱う(判断の基準と例は [kn-dev-route-criteria] と [kn-dev-procedure])。
 
 ## 読むファイル
 
-| 段階 | ファイル |
-|---|---|
-| 0. 開始 / 1. 受け入れ要件 / 2. 受け入れテスト / 3. 方針 | `steps/prepare.md` |
-| 4. 実装(実装エージェントへの戻し方を含む) | `steps/implement.md` |
-| 5. 検証 / 5a. ADR | `steps/verify.md` |
-| 6. レビュー | `steps/review.md` |
-| 7. コミット / 8. 動作確認 / 9. 理解度チェック / 10. PR | `steps/finish.md` |
+| 段階 | ID | ファイル |
+|---|---|---|
+| 0. 開始 / 1. 受け入れ要件 / 2. 受け入れテスト / 3. 方針 | `kn-dev-step-start` / `kn-dev-step-ac-doc` / `kn-dev-step-ac-test` / `kn-dev-step-plan` | `steps/prepare.md` |
+| 4. 実装 / 実装エージェントへの戻し方 | `kn-dev-step-implement` / `kn-dev-step-return` | `steps/implement.md` |
+| 5. 検証 / 5a. ADR | `kn-dev-step-verify` / `kn-dev-step-adr` | `steps/verify.md` |
+| 6. レビュー | `kn-dev-step-review` | `steps/review.md` |
+| 7. コミット / 8. 動作確認 / 9. 理解度チェック / 10. PR | `kn-dev-step-commit` / `kn-dev-step-manual-check` / `kn-dev-step-quiz` / `kn-dev-step-pr` | `steps/finish.md` |
 
 ## フロー
 

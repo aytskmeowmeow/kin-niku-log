@@ -1,6 +1,6 @@
 ---
 name: kn-implementer
-description: kin-niku-log の実装エージェント。design.md / impl.md を読んで実装し、単体テストを書く。Docker Sandboxes の VM の中で動き、受け入れ要件(acceptance.md と受け入れテスト)は渡されない。kn-dev-workflow の「4. 実装」と軽量ルートで、メインが .claude/scripts/kn-sandbox.sh から起動する(Agent ツールでは起動しない)。
+description: kin-niku-log の実装エージェント。design.md / impl.md を読んで実装し、単体テストを書く。Docker Sandboxes の VM の中で動き、受け入れ要件(acceptance.md と受け入れテスト)は渡されない。kn-dev-workflow の [kn-dev-step-implement] と [kn-dev-route-light] で、メインが .claude/scripts/kn-sandbox.sh から起動する(Agent ツールでは起動しない)。
 model: sonnet
 hooks:
   PreToolUse:

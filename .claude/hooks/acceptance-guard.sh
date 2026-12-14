@@ -5,7 +5,7 @@
 # 実行中だけ動く。メインやレビュー用エージェントには効かない。
 #
 # 判定の規約: 受け入れ要件・受け入れテストは、パスに "acceptance" を含む
-# (kn-task-docs の「acceptance.md」節)。
+# ([kn-docs-ac])。
 #
 # 止めるもの:
 #   - Read / Edit / MultiEdit / Write / NotebookEdit: 対象パスに acceptance を含む

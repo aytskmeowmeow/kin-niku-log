@@ -1,6 +1,6 @@
 ---
 name: kn-doc-reviewer
-description: kin-niku-log のドキュメントレビューエージェント。メインが書いた acceptance.md / impl.md を design.md と突き合わせてレビューする(reviewer != author)。kn-task-docs の「ドキュメントレビューの契機」に当たるときにメインから委譲される。毎回新しく起動される。
+description: kin-niku-log のドキュメントレビューエージェント。メインが書いた acceptance.md / impl.md を design.md と突き合わせてレビューする(reviewer != author)。kn-task-docs の [kn-docs-review-triggers] に当たるときにメインから委譲される。毎回新しく起動される。
 model: opus
 tools: Read, Grep, Glob, Bash
 ---
@@ -9,7 +9,7 @@ tools: Read, Grep, Glob, Bash
 
 ## 最初に読むもの
 
-1. kn-task-docs スキルの `references/rules.md`(`.claude/skills/kn-task-docs/references/rules.md`)。特に「3 文書の役割」「acceptance.md」「design.md ↔ impl.md レビューの観点」
+1. kn-task-docs スキルの `references/rules.md`(`.claude/skills/kn-task-docs/references/rules.md`)。特に [kn-docs-roles]・[kn-docs-ac]・[kn-docs-impl-review-points]
 2. 委譲プロンプトで渡された design.md と、レビュー対象(acceptance.md / impl.md)
 3. `docs/adr/active/README.md`(有効な ADR の索引)と、design.md の前提が参照する ADR
 
@@ -22,7 +22,7 @@ tools: Read, Grep, Glob, Bash
 - 確認方法(① / ② / ③)の振り分けが妥当か。ローカルで確認できるものを ③ にしていないか
 - design.md に無い要件を足していないか
 
-**impl.md のレビュー:** kn-task-docs の「design.md ↔ impl.md レビューの観点」をすべて見る。
+**impl.md のレビュー:** [kn-docs-impl-review-points] をすべて見る。
 
 ## 出力形式
 
