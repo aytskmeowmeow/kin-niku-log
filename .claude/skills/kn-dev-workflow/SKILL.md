@@ -40,7 +40,7 @@ description: |
 |---|---|
 | 0. 開始 / 1. 受け入れ要件 / 2. 受け入れテスト / 3. 方針 | `references/steps/prepare.md` |
 | 4. 実装 / 実装エージェントへの戻し方 | `references/steps/implement.md` |
-| 5. 検証 / 5a. ADR | `references/steps/verify.md` |
+| 5. 検証 / 5a. ADR / バグ修正の再現 | `references/steps/verify.md` |
 | 6. レビュー | `references/steps/review.md` |
 | 7. コミット / 8. 動作確認 / 9. 理解度チェック / 10. PR | `references/steps/finish.md` |
 
