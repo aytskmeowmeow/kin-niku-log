@@ -11,8 +11,8 @@
 | 2 | バグ修正の再現の手順を足す(verify.md・light.md・ops-small.md) | 完了 |
 | 3 | kn-task-docs を直す(参照の書き換えと D5) | 完了 |
 | 4 | 検証・レビュー・コミット・理解度チェック(1〜3 の分) | 完了(コードレビューは 3 回で指摘 0 件。理解度チェックの後、ユーザーが改善を提案し、D8〜D10 で 5 を足した) |
-| 5 | 見出しの ID(D8〜D17): 規約を書き、見出しに ID を付け、ファイルをまたぐ参照を ID に置き換える | 未着手 |
-| 6 | 5 の検証・レビュー・コミット・理解度チェック・PR | 未着手。5a の ADR は、開発の運用の決定でプロジェクトの仕様ではないので作らない |
+| 5 | 見出しの ID(D8〜D17): 規約を書き、見出しに ID を付け、ファイルをまたぐ参照を ID に置き換える | 完了 |
+| 6 | 5 の検証・レビュー・コミット・理解度チェック・PR | 検証・レビュー(第 10〜12 回)・コミットまで完了。理解度チェックと PR が残り。5a の ADR は、開発の運用の決定でプロジェクトの仕様ではないので作らない |
 
 ## 構成
 
@@ -70,7 +70,7 @@
 - ID にするのは読む先を示す参照(〜に従う・〜の手順・〜に戻す・〜で委譲される・〜で使う、など。列挙は例示。D15)だけ。ルート名・段階名を概念として使うだけの文はそのまま(D12)。例: 「[kn-dev-route-light] で委譲される」は参照、「軽量ルートでバグを直すとき」は概念
 - 同じファイルの中の参照(「4 に戻す」など)はそのまま。別のファイルの段階を番号で指すとき(common.md の「4 に戻った」など)は参照なので ID にする
 - 見出しの文言は変えてよい。ID は変えない(D13)。見出しを消すときは、その ID を `git grep` で探して参照を直す
-- 参照している ID が定義されているかは、自動チェック(D9。別タスク)ができるまで、`git grep` で確かめる。common.md の規約に、定義の一意・参照先の実在・置き換え漏れを確かめる `git grep` のコマンドそのものを書く(範囲は `.claude CLAUDE.md docs`。終わったタスクの文書は除く)。本タスクの検証方法 4 は、そのコマンドに本タスクの文書の除外を足して流す
+- 参照している ID が定義されているかは、自動チェック(D9。別タスク)ができるまで、`git grep` で確かめる。common.md の規約に、定義の一意・参照先の実在・置き換え漏れを確かめる `git grep` のコマンドそのものを書く(範囲は `.claude CLAUDE.md docs ':!docs/issues'` に、タスクの文書(終わったものも進行中のものも)の除外を足したもの)。本タスクの検証方法 4 は、その範囲で流す(本タスクの文書 `docs/workflow-playbooks` も除く)
 - ファイルの地図(SKILL.md の「ルートごとに読むファイル」「段階とファイルの対応」、各 playbook の「読むファイル」)は、ID とファイルのパスを並べる。ID からファイルを引く索引になる
 
 **ID を付ける見出し:** ファイルをまたいで参照される見出し。
@@ -78,7 +78,7 @@
 | スキル | 見出し → ID |
 |---|---|
 | kn-dev-workflow(SKILL.md) | 実行手順 → `kn-dev-procedure`、ルートの判断の基準 → `kn-dev-route-criteria`、仕様の変更として扱うもの → `kn-dev-spec-change`(ops-small.md の対象が指す) |
-| kn-dev-workflow(common.md) | 周回の上限 → `kn-dev-loop-limit`、エスカレーション → `kn-dev-escalation`、進行報告 → `kn-dev-progress`(新しく足す「見出しの ID と参照」は、ファイルをまたいで参照されないので付けない) |
+| kn-dev-workflow(common.md) | 周回の上限 → `kn-dev-loop-limit`、エスカレーション → `kn-dev-escalation`、進行報告 → `kn-dev-progress`、見出しの ID と参照 → `kn-dev-heading-ids`(実装時に、SKILL.md の「参照」から規約を指す参照を足したので付けた。D19) |
 | kn-dev-workflow(routes/ の各ファイルの表題) | `kn-dev-route-normal`・`kn-dev-route-light`・`kn-dev-route-ops`・`kn-dev-route-ops-small`。ops.md の「フロー」→ `kn-dev-route-ops-flow`(ops-small.md が指す)。各 playbook の「読むファイル」は、SKILL.md が全 playbook に共通の見出しとして一般的に言及しているだけなので付けない(D17) |
 | kn-dev-workflow(steps/) | 0 → `kn-dev-step-start`、1 → `kn-dev-step-ac-doc`、2 → `kn-dev-step-ac-test`、3 → `kn-dev-step-plan`、4 → `kn-dev-step-implement`、実装エージェントへの戻し方 → `kn-dev-step-return`、5 → `kn-dev-step-verify`、5a → `kn-dev-step-adr`、バグ修正の再現 → `kn-dev-step-repro`、6 → `kn-dev-step-review`、7 → `kn-dev-step-commit`、8 → `kn-dev-step-manual-check`、9 → `kn-dev-step-quiz`、10 → `kn-dev-step-pr` |
 | kn-task-docs(rules.md) | 配置 → `kn-docs-layout`、3 文書の役割 → `kn-docs-roles`、acceptance.md → `kn-docs-ac`、ADR → `kn-docs-adr`、番号・参照 → `kn-docs-adr-numbering`、既存の ADR に影響・制約を足すとき → `kn-docs-adr-amend`、後続への申し送り → `kn-docs-handoff`、ドキュメントレビューの契機 → `kn-docs-review-triggers`、design.md ↔ impl.md レビューの観点 → `kn-docs-impl-review-points` |
@@ -91,7 +91,7 @@ ID の `ac` は acceptance の略。acceptance ガード hook は、パスと Ba
 
 | ファイル | 置き換える参照 |
 |---|---|
-| `.claude/agents/kn-code-reviewer.md` | description の「kn-code-review の 6 観点」と「6. レビュー」・軽量ルート・運用ルート・運用ルートの小さな修正、12 行目の「観点・指摘しないもの・出力形式」、18 行目の「6 観点」「出力形式」 |
+| `.claude/agents/kn-code-reviewer.md` | description の「6. レビュー」・軽量ルート・運用ルート・運用ルートの小さな修正、12 行目の「観点・指摘しないもの・出力形式」、18 行目の「6 観点」「出力形式」 |
 | `.claude/agents/kn-doc-reviewer.md` | 「ドキュメントレビューの契機」(description)、12 行目の「3 文書の役割」「acceptance.md」「design.md ↔ impl.md レビューの観点」、25 行目の「design.md ↔ impl.md レビューの観点」 |
 | `.claude/agents/kn-implementer.md` | description の「4. 実装」と軽量ルート |
 | `.claude/hooks/acceptance-guard.sh` | コメントの「acceptance.md」節 |
@@ -101,7 +101,7 @@ ID の `ac` は acceptance の略。acceptance ガード hook は、パスと Ba
 | `.claude/skills/kn-commit-workflow/SKILL.md` | 27 行目の「ルールから外れる必要がある場合」 |
 | `.claude/skills/kn-commit-workflow/references/rules.md` | 97 行目の段階の番号とルート、140 行目の PR 作成時 |
 | `.claude/skills/kn-task-docs/SKILL.md` | rules.md の「配置」「ドキュメントレビューの契機」「ADR」、kn-dev-workflow の「5a. ADR」 |
-| `.claude/skills/kn-task-docs/references/rules.md` | 35・116・133・167・197・220・236 行目の kn-dev-workflow への参照 |
+| `.claude/skills/kn-task-docs/references/rules.md` | 35・116・133・167・197・204・219・220・236 行目の kn-dev-workflow への参照 |
 | `.claude/skills/kn-dev-workflow/` の各ファイル | ファイルをまたぐ参照すべて: `steps/…` の「…」、`SKILL.md` の「…」、`routes/ops.md` の箇条、kn-task-docs の「…」と SKILL.md 49 行目の「kn-task-docs の配置」、common.md の周回の上限・進行報告の段階の番号(「4 に戻った」「検証(5)」「レビュー(6)」「4〜6 の周回」)、steps/ の「4 に戻す」「7 に進まない」など別ファイルの段階を指す番号、ops-small.md・ops.md の「周回の上限」「進行報告」、各 playbook の他のルートへの「〜に戻す・移す」 |
 | `docs/adr/README.md`・`docs/operations/external-settings.md` | kn-task-docs の「ADR」の節 |
 
@@ -126,7 +126,7 @@ awk / sed などで節を切り出さない(グローバルの CLAUDE.md の禁�
 2. 参照切れの確認: `git grep -n "kn-dev-workflow/references/rules.md"` と、`.claude/skills/kn-dev-workflow` の下での `git grep -n "rules.md"` がどちらも 0 件であること
 3. 「変えないもの」が名前・番号で参照している段階とルート(「4. 実装」「5a. ADR」「6. レビュー」「10. PR」「軽量ルート」など)が、SKILL.md の「段階とファイルの対応」と「ルートごとに読むファイル」から引けること。各 playbook の「読むファイル」と、ファイルをまたぐ参照の見出しが実在することを `grep -n` で確かめる
 4. 見出しの ID(D8〜D17)。範囲は `.claude CLAUDE.md docs ':!docs/issues' ':!docs/adr-management' ':!docs/agent-workflow' ':!docs/workflow-playbooks'`(以下「範囲」)。どれも `git grep` を単独で実行し、パイプでつながない(並べ替えなどの加工はせず、出力を目で照らし合わせる):
-   - 定義の一意: `git grep -n -E "^#+ .*\[kn-[a-z0-9-]+\]$" -- .claude` で ID 付きの見出しを一覧し、同じ ID が 2 回出ないこと
+   - 定義の一意: `git grep -n -E "^#+ .*\[kn-[a-z0-9-]+\]$" -- '.claude/**/*.md'` で ID 付きの見出しを一覧し、同じ ID が 2 回出ないこと
    - 参照先の実在: `git grep -n -o -E "\[kn-[a-z0-9-]+\]" -- <範囲>` で使われている ID を一覧し、それぞれが定義の一覧にあること
    - 置き換え漏れ(「」の形): `git grep -n -E "(kn-dev-workflow|kn-task-docs|kn-code-review|kn-commit-workflow|rules\.md|SKILL\.md|steps/|routes/)[^。]*の「" -- <範囲>` のヒットが、ファイルの地図とスキル名だけの参照を除いて 0 件であること
    - 置き換え漏れ(「」の無い形): `git grep -n -E "周回の上限|エスカレーション|進行報告|実装エージェントへの戻し方|バグ修正の再現|ルートの判断の基準|[0-9]+a?\. (開始|受け入れ|方針|実装|検証|ADR|レビュー|コミット|動作確認|理解度|PR)|軽量ルート|運用ルート|通常のフロー|[0-9]・[0-9]|の [0-9]+a? |に戻|該当節|観点|出力形式|指摘しないもの" -- <範囲>` の各ヒットを、同じファイルの中の参照・概念としての使用(D12・D17・D18)・ID の付いた見出しそのもの、のどれかとして説明できること。あわせて `git grep -n -E "kn-(dev-workflow|task-docs|code-review|commit-workflow)( スキル)?の" -- <範囲>` で、スキル名の後の参照を一覧して確かめる
@@ -137,6 +137,12 @@ awk / sed などで節を切り出さない(グローバルの CLAUDE.md の禁�
 1. diff: 差分は、移動した塊(同じ文面)と、表題・見出しの階層、ファイルをまたぐ参照の書き換え、指示語の書き換え(「もここで扱う」、common.md の「このファイルは」→「kn-dev-workflow は」、ops.md の「対象の定義で」→「`SKILL.md` の『ルートの判断の基準』で」)、SKILL.md の「仕様の変更として扱うもの」の導入文、各 playbook の「対象」と「読むファイル」、SKILL.md の「参照」「実行手順」「ルートごとに読むファイル」「段階とファイルの対応」「ルートの判断の基準」、D4 の追加だけだった
 2. 参照切れ: `kn-dev-workflow/references/rules.md` のヒットは、終わったタスクの文書(`docs/adr-management/impl.md`)と本タスクの impl.md だけ。どちらも経緯の記録なので直さない。`.claude/skills/kn-dev-workflow` の下の `rules.md` は 0 件
 3. 見出し: playbook と SKILL.md が示す見出し(段階 0〜10・5a・実装エージェントへの戻し方・バグ修正の再現・ルートの判断の基準・仕様の変更として扱うもの)と、ops.md の「検証:」の箇条がすべて実在する
+4. 見出しの ID(項目 5、検証方法 4):
+   - 定義の一意: 40 個(kn-dev 26・kn-docs 9・kn-review 4・kn-commit 1)で、同じ ID は無い
+   - 参照先の実在: 範囲の参照の ID は、すべて定義にある
+   - 「」の形の残り: 0 件
+   - 「」の無い形: ヒットはすべて、同じファイルの中の参照(SKILL.md の「実行手順」「ルートの判断の基準」、common.md の「エスカレーション」、implement.md の「実装エージェントへの戻し方」、normal.md の「4 に戻る」)、概念としての使用(D12・D17・D18。フロー図・description・SKILL.md の common.md の紹介・common.md の「軽量ルート・運用ルート」)、ID の付いた見出しそのもの、ファイルの地図の表、本タスクと関係のない文書(docs/operations・docs/project-overview.md の数字)のどれかだった
+   - 実装時の判断(D19): verify.md の「6 から 4 に戻って」も、段階の番号が変わると意味が変わるので ID にした。SKILL.md の「参照」に規約への参照を足したので、規約の節に `kn-dev-heading-ids` を付けた
 
 ## 既知の制約・未解決の疑問
 
@@ -251,6 +257,45 @@ awk / sed などで節を切り出さない(グローバルの CLAUDE.md の禁�
 | # | 指摘 | 対応 | 状態 |
 |---|---|---|---|
 | 1 | SKILL.md の「common.md(…周回の上限・エスカレーション・進行報告)」のような中身の紹介が、検証方法 4 の分類のどれにも入らない | ユーザーに確認し、D18 で概念として扱うと決めた。規約と検証方法 4 の分類に足した。この追記と D19 の後のドキュメントレビューは、ユーザーの判断で省いた(コードレビューで実物と照合する) | 対応済み |
+
+### レビュー第 10 回(2026-12-14、コード。項目 5)
+
+| # | 指摘 | 対応 | 状態 |
+|---|---|---|---|
+| 1 | SKILL.md の「references/ の下のパスは相対」の 1 文が消えた(要件 2) | 元の文を戻し、ID の説明は別の段落にした | 対応済み |
+| 2 | kn-task-docs rules.md 197・204・219 の「5a で」「4 で直した」が ID になっていない | `[kn-dev-step-adr]`・`[kn-dev-step-implement]` にした | 対応済み |
+| 3 | 規約に、別ファイルの段階を番号で指す参照の扱いが無く、grep でも拾えない | 規約の「参照の書き方」に足し、確かめ方に「grep で拾えないものは目で確かめる」を足した。番号の参照を広く探す grep で、ほかに漏れが無いことを確かめた | 対応済み |
+| 4 | SKILL.md の実行手順 2 の同じファイルの中の参照を書き換えていた | 元の文面に戻した | 対応済み |
+| 5 | SKILL.md の実行手順 4 に参照を足していた(D12) | 外した | 対応済み |
+| 6 | kn-code-reviewer.md の description の「6 観点」は説明で、読む先の指示ではない。12 行目は D18 に近い | description は「6 観点」に戻した。12 行目は「ここに従う」という指示なので ID のままにする(D19) | 対応済み |
+| 7 | SKILL.md の見出しを探す grep が参照の行も返す | `^#+ .*\[…\]` の形にした | 対応済み |
+| 8 | 定義の一意の grep が hook・スクリプトのコメントも拾いうる。範囲の除外の例が無い | pathspec を `'.claude/**/*.md'` にし、除外の例を添えた | 対応済み |
+| 9 | ファイルの地図の ID は `[ ]` が無く、grep で確かめられない | 確かめ方に、地図の ID は目で確かめると足した。地図は ID とパスの対応表なので、本文の参照と区別するためにバッククォートのままにする(D19) | 対応済み |
+
+- lint 化の候補: なし
+
+### レビュー第 11 回(2026-12-14、コード。項目 5)
+
+| # | 指摘 | 対応 | 状態 |
+|---|---|---|---|
+| 1 | kn-task-docs rules.md 197 の出典から 5a が消えた | `([kn-dev-step-ac-test]・[kn-dev-step-adr])` に戻した | 対応済み |
+| 2 | ops-small.md のフロー図の「検証(運用ルートと同じ)」は読む先を示す参照 | `[kn-dev-route-ops-flow]` にした | 対応済み |
+| 3 | normal.md の「4〜6 は…4 に戻る」は別ファイルの段階を指すか迷う | 同じファイルのフロー図の番号を指すので、そのままにする(D19) | 対応済み |
+| 4 | kn-commit-workflow rules.md 97 でルート名まで ID にしている | ルート名は分類としての概念(D12)なので元の文字に戻し、段階の番号だけ ID にした | 対応済み |
+| 5 | 計画表の kn-code-reviewer.md の行に description の「6 観点」が残る | 外した | 対応済み |
+| 6 | 検証方法 4 の pathspec が規約と違う。規約の範囲に進行中のタスクの文書が入る | pathspec を `'.claude/**/*.md'` にそろえた。規約の範囲は、タスクの文書を終わったものも進行中のものも除くと書いた | 対応済み |
+
+- lint 化の候補: なし
+
+### レビュー第 12 回(2026-12-14、コード。項目 5)
+
+| # | 指摘 | 対応 | 状態 |
+|---|---|---|---|
+| 1 | impl.md の規約の範囲の記述が、第 11 回 #6 で変えた common.md と食い違う | common.md に合わせた | 対応済み |
+| 2 | 計画表の kn-task-docs rules.md の行に 204・219 行目が無い | 足した | 対応済み |
+
+- lint 化の候補: なし
+- スキル・エージェント定義・hook・docs の実物への指摘は 0 件。残りの 2 件は impl.md の記述だけで、実物と照らして直したので、これでレビューを閉じる
 
 ## 理解度チェック(2026-12-14)
 
