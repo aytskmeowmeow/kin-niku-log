@@ -21,8 +21,8 @@ description: |
 ## 実行手順
 
 1. `references/rules.md` を読む
-2. 該当タスクの文書を読む(無ければ rules.md の「配置」に従って作る)
+2. 該当タスクの文書を読む(無ければ [kn-docs-layout] に従って作る)
 3. rules.md の書式・編集者・読める人に従って書く。acceptance.md は実装エージェントに渡さない
-4. 書いた内容が rules.md の「ドキュメントレビューの契機」に当たれば、kn-doc-reviewer にレビューさせる
+4. 書いた内容が [kn-docs-review-triggers] に当たれば、kn-doc-reviewer にレビューさせる
 5. 仕様の空白に気づいたら、決めずに design.md の未決事項に書く
-6. タスクの最後(kn-dev-workflow の「5a. ADR」)に、rules.md の「ADR」の節に従って ADR を書く・無効にする
+6. タスクの最後([kn-dev-step-adr])に、[kn-docs-adr] に従って ADR を書く・無効にする

@@ -1,6 +1,6 @@
 ---
 name: kn-code-reviewer
-description: kin-niku-log のコードレビューエージェント。実装差分を kn-code-review の 6 観点のチェックリストで 1 体でレビューする。kn-dev-workflow の「6. レビュー」・軽量ルート・運用ルート・運用ルートの小さな修正でメインから委譲される。毎回新しく起動される。
+description: kin-niku-log のコードレビューエージェント。実装差分を kn-code-review の 6 観点のチェックリストで 1 体でレビューする。kn-dev-workflow の [kn-dev-step-review]・[kn-dev-route-light]・[kn-dev-route-ops]・[kn-dev-route-ops-small] でメインから委譲される。毎回新しく起動される。
 model: opus
 tools: Read, Grep, Glob, Bash, Skill
 ---
@@ -9,13 +9,13 @@ tools: Read, Grep, Glob, Bash, Skill
 
 ## 最初に読むもの
 
-1. kn-code-review スキルの `references/rules.md`(`.claude/skills/kn-code-review/references/rules.md`)。観点・指摘しないもの・出力形式はすべてここに従う
+1. kn-code-review スキルの `references/rules.md`(`.claude/skills/kn-code-review/references/rules.md`)。[kn-review-points]・[kn-review-exclusions]・[kn-review-output] はすべてここに従う
 2. 委譲プロンプトで渡された design.md / acceptance.md(あれば)/ impl.md
 3. レビュー対象の差分
 
 ## やること
 
-kn-code-review の 6 観点を順にすべて見て、同スキルの出力形式で返す。
+[kn-review-points] を順にすべて見て、[kn-review-output] で返す。
 
 ## 禁止事項(常設)
 

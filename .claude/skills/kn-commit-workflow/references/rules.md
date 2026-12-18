@@ -94,7 +94,7 @@ fix off-by-one error in pagination
 
 ## コミットのタイミングと承認
 
-- kn-dev-workflow がコミットを指示する段階(通常フローは 2・3・7・9 の記録、運用ルートは 3・7・9 の記録、軽量ルートと運用ルートの小さな修正はコミットの段階)では、メインが自分でコミットする。ユーザーの承認は取らない
+- kn-dev-workflow がコミットを指示する段階(通常フローは [kn-dev-step-ac-test]・[kn-dev-step-plan]・[kn-dev-step-commit]・[kn-dev-step-quiz] の記録、運用ルートは [kn-dev-step-plan]・[kn-dev-step-commit]・[kn-dev-step-quiz] の記録、軽量ルートと運用ルートの小さな修正はコミットの段階)では、メインが自分でコミットする。ユーザーの承認は取らない
 - フローの外では、ユーザーの指示(「コミットして」など)があったときにコミットする
 
 ## 実行手順
@@ -137,9 +137,9 @@ EOF
 - `git add -A` / `git add .` で無差別ステージング
 - `git commit --amend` を独断で使う（過去のコミットを書き換える操作なので明示依頼があるまで避ける）
 - `--no-verify` でフック（pre-commit など）をスキップする（フック失敗時は原因を調査して直す）
-- ユーザーの許可なしに `git push` する(kn-dev-workflow の PR 作成時の push は、push 確認 hook でユーザーが承認する)
+- ユーザーの許可なしに `git push` する([kn-dev-step-pr] の push は、push 確認 hook でユーザーが承認する)
 
-## ルールから外れる必要がある場合
+## ルールから外れる必要がある場合 [kn-commit-exceptions]
 
 意味単位の分け方が曖昧（例: 1つのファイルでロジックと UI を同時に変更している、リファクタリングと機能追加が混ざっている）な場合:
 

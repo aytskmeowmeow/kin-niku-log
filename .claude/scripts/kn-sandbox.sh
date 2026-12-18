@@ -10,7 +10,7 @@
 # VM の中で差分を見るためだけのもので、VM の中で作り、ホスト側では使わない。
 # ホストが作業場所に書き込む・読む間は VM を止めておく(VM の中のプロセスと競合させない)。
 #
-# 使い方は usage を参照。メインが kn-dev-workflow の「4. 実装」で使う。
+# 使い方は usage を参照。メインが [kn-dev-step-implement] で使う。
 set -euo pipefail
 
 usage() {

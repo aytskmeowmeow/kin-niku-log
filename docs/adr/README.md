@@ -5,7 +5,7 @@
 - 有効な ADR: [`active/README.md`](active/README.md)
 - 無効になった ADR: [`archive/README.md`](archive/README.md)
 
-ここは概要とテンプレートだけを置く。運用の詳細(書く時点・誰が見るか・テスト欄の書き方など)は kn-task-docs スキルの `references/rules.md` の「ADR」の節にある。
+ここは概要とテンプレートだけを置く。運用の詳細(書く時点・誰が見るか・テスト欄の書き方など)は kn-task-docs スキルの `references/rules.md` の [kn-docs-adr] にある。
 
 ## 概要
 
