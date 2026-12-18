@@ -13,8 +13,8 @@
 | 4 | 検証・レビュー・コミット・理解度チェック(1〜3 の分) | 完了(コードレビューは 3 回で指摘 0 件。理解度チェックの後、ユーザーが改善を提案し、D8〜D10 で 5 を足した) |
 | 5 | 見出しの ID(D8〜D17): 規約を書き、見出しに ID を付け、ファイルをまたぐ参照を ID に置き換える | 完了 |
 | 6 | 5 の検証・レビュー・コミット・理解度チェック | 完了(コードレビューは第 10〜12 回。理解度チェックの後、ユーザーが改善を提案し、D20 で 7 を足した)。5a の ADR は、開発の運用の決定でプロジェクトの仕様ではないので作らない |
-| 7 | ID の自動チェックの hook(D20〜D22) | 未着手 |
-| 8 | 7 の検証・レビュー・コミット・理解度チェック・PR | 未着手 |
+| 7 | ID の自動チェックの hook(D20〜D22) | 完了 |
+| 8 | 7 の検証・レビュー・コミット・理解度チェック・PR | 検証(手動の実行と、実際のセッションで PreToolUse が動くこと)とコードレビュー(第 17〜19 回)まで完了。PostToolUse は手動の実行で確かめた(実際のセッションでは壊れた編集をしていないので、出力の有無では確かめられない)。コミット・理解度チェック・PR が残り |
 
 ## 構成
 
@@ -117,7 +117,7 @@ ID の `ac` は acceptance の略。acceptance ガード hook は、パスと Ba
 |---|---|
 | `.claude/hooks/heading-id-check.sh`(新規) | 下の「調べること」を行う bash のスクリプト。PostToolUse と PreToolUse の両方から呼ばれ、stdin の JSON の `hook_event_name` で分岐する。引数 `--check` を付けて実行すると、stdin を読まずに今のディレクトリのリポジトリの作業ツリー(未追跡を含む)を調べ、結果を出す(壊れていれば exit 1、無ければ「問題なし」と exit 0。リポジトリの外や、kn-dev-workflow のスキルが無いリポジトリでは「調べなかった」旨と理由を出して exit 1。D22 (c)) |
 | `.claude/settings.json` | `PostToolUse`(matcher `Edit\|MultiEdit\|Write`)と `PreToolUse`(matcher `Bash`)に、上のスクリプトを足す。既存の `SessionStart` はそのまま |
-| `.claude/skills/kn-dev-workflow/references/common.md` | [kn-dev-heading-ids] の「確かめ方」: 冒頭の「自動のチェックができるまで、変更のたびに」を書き換え、定義の一意と参照先の実在(ファイルの地図の表の ID を含む)は hook(`.claude/hooks/heading-id-check.sh`)が Claude の編集の直後とコミットの前に調べること、ユーザーが自分で変えた分は `bash .claude/hooks/heading-id-check.sh --check` で確かめることを書く。その 2 つの grep の箇条を消す。置き換え漏れの grep は残す。目で確かめる箇条は「」の無い参照だけにし、ファイルの地図の表の ID は外す(hook が調べる)。`<範囲>` の説明は hook と同じ定義(下)に合わせる |
+| `.claude/skills/kn-dev-workflow/references/common.md` | [kn-dev-heading-ids] の「確かめ方」: 冒頭の「自動のチェックができるまで、変更のたびに」を書き換え、定義の一意と参照先の実在(ファイルの地図の表の ID を含む)は hook(`.claude/hooks/heading-id-check.sh`)が Claude の編集の直後とコミットの前に調べること、ユーザーが自分で変えた分は `bash .claude/hooks/heading-id-check.sh --check` で確かめることを書く。`git commit` を単独で実行すること(D22 (a))と、スキルや規約の例には実在する ID を使うこと(技術的判断のコードフェンスの扱い)の箇条を足す。その 2 つの grep の箇条を消す。置き換え漏れの grep は残す。目で確かめる箇条は「」の無い参照だけにし、ファイルの地図の表の ID は外す(hook が調べる)。`<範囲>` の説明は hook と同じ定義(下)に合わせる |
 
 **調べるもの(D21):**
 
@@ -137,9 +137,10 @@ ID の `ac` は acceptance の略。acceptance ガード hook は、パスと Ba
 **調べる時点:**
 
 - PostToolUse(編集の直後): `tool_input.file_path` が範囲のファイルのときだけ調べる。壊れていたら exit 2 で stderr を Claude に返す(編集は残る)
-- PreToolUse(コミットの前): Bash のコマンドの各行を `;`・`&&`・`||`・`|`・`&` で区切り(`>&`・`&>` はリダイレクトなので区切らない。acceptance-guard.sh の区切り方に、この除外を足したもの)、区切った単位の先頭が `git`(先頭の環境変数の代入と、グローバルオプション `-C`・`-c` などを飛ばす。acceptance-guard.sh と同じ)のサブコマンド `commit` なら、コミットとする(`commit-tree` や `log --grep commit`、`grep "git commit"` は当たらない)
-  - コミットの単位が 1 行目の最初の単位でないとき、または 1 行目に他の単位もあるときは、調べる前に exit 2 で止め、`git commit` を単独で実行するよう伝える(D22 (a))
-  - 1 行目の最初の単位がコミットで、1 行目に他の単位が無いときは単独とする。2 行目以降は HEREDOC の本文として扱い、コミットの単位があったときだけ止める(本文の行頭が `git commit` だと誤って止まる。既知の制約)
+- PreToolUse(コミットの前): Bash のコマンドを 1 文字ずつ読み、引用符と HEREDOC の本文の外にある `;`・`&&`・`||`・`|`・`&`・改行で単位に分ける(`>&`・`&>` はリダイレクトなので区切らない)。引用符の中は、空白を含まなければ中身(引用符は外す。`-C "/path"` のため)、含めば `Q` に置き換える。HEREDOC は `<<` の後の語(先頭の `-`・`\`・引用符を外し、空白・引用符・`;&|<>()` の前まで)を終わりの語とし、次の行からその語の行までを読み飛ばす。`<<<`(here-string)は HEREDOC としない。ダブルクォートの中では、コマンド置換 `$(` の後の `<<` だけを HEREDOC とする(`"$(cat <<'EOF'` は当たり、`"a <<b"`・`$((1<<2))` は当たらない)。引用符の外で、語の始まり(行頭・空白・`;&|(` の後)の `#` から行末まではコメントとして読み飛ばす。単位の先頭が `git`(先頭の環境変数の代入と、グローバルオプション `-C`・`-c` などを飛ばす。acceptance-guard.sh と同じ)のサブコマンド `commit` なら、コミットとする(`commit-tree` や `log --grep commit`、`grep "git commit"`、引用符・HEREDOC・コメントの中の `git commit` は当たらない)
+  - コマンドに `commit` の語が無ければ、分けずに exit 0(文字単位の処理は bash 3.2 で長い 1 行に遅いため。日本語 15000 字の 1 行で 4.7 秒かかった。コードレビュー第 18 回)
+  - 最初のコミットより前の単位に `cd`・`pushd` が無ければ、先に行き先のリポジトリを求め、kn-dev-workflow のスキルが無ければ exit 0(D21 (c))
+  - 最初のコミットより前に他の単位があるか、コミットの単位が 2 つ以上あれば、調べる前に exit 2 で止め、`git commit` を単独で実行するよう伝える(D22 (a))。後ろの他の単位は問わない
   - 単独なら調べ、壊れていたら exit 2 でコマンドを止める
   - `merge`・`rebase`・`cherry-pick`・`revert`・`pull` とその `--continue` は調べない(D22 (b))
 - jq が無いときは、stdout に `{"systemMessage": "…"}` を出して exit 0(ユーザーへの警告で、止めない。D21 (d))
@@ -162,7 +163,8 @@ ID の `ac` は acceptance の略。acceptance ガード hook は、パスと Ba
   - 例外の抜け道を作らない: 壊れた参照を残してよい場面が無い
   - jq が無いときは `systemMessage` で exit 0(D21 (d)): exit 1 の stderr は、Claude Code の表示では詳細表示にしないと見えないことがあり、警告がユーザーに届かない。`systemMessage` はユーザーに見せる警告の欄で、jq が無くても `printf` で書き出せる
   - `--check` は stdin を読まない: 手で流すときに JSON を用意しなくて済む(D22 (c))。調べられなかったときに exit 1 にするのは、「問題なし」と読み違えないため
-  - 語の分け方は引用符を解さない(bash の単語分割だけ)。そのため `git commit -m "x -a y"` のように 1 行目の引用符の中に `-a` があると作業ツリーを調べ、`-m "a; b"` のように 1 行目の引用符の中に `;` などがあると単独でないとして止める。kn-commit-workflow はメッセージを HEREDOC で渡し、1 行目は `git commit -m "$(cat <<'EOF'` なので当たらない
+  - コマンドの分け方は、引用符と HEREDOC の本文だけを解す(コードレビュー第 17 回 #1 で、行単位の分け方では引用符・HEREDOC の中の「区切り + git commit」でコミットでないコマンドまで止まると分かったため)。`$( … )` の入れ子やエスケープの細部までは解さない。bash の完全な構文解析は hook の役目に対して重い
+  - `git grep` には `-c grep.column=false -c color.grep=never -c grep.fullName=false` を付ける: ユーザーの git の設定で出力の形(`path:line:col:…` や色の制御文字)が変わると、全部の参照を誤検知するため(コードレビュー第 17 回 #3)
   - 定義はコードフェンスの中の見出しも数える(フェンスを解さない)。スキルや規約の例に書く ID は、実在するものを使う
   - `git grep --untracked` は `.gitignore` に従う。`.claude/worktrees/`(Claude Code の worktree の置き場所)は `.gitignore` で除かれているので、その中の複製を重複の定義として拾わない。`--no-exclude-standard` には変えない
   - bash 3.2(macOS の /bin/bash)で動くように、連想配列を使わない
@@ -189,7 +191,11 @@ awk / sed などで節を切り出さない(グローバルの CLAUDE.md の禁�
    - 走査の除外: `docs/issues/` の下と、タスクの文書のディレクトリ(`docs/workflow-playbooks/`)の下に、定義の無い ID を書いた一時ファイルを置いても、PostToolUse(範囲のファイル)・PreToolUse(`git add` した後の `git commit`)とも exit 0
    - PreToolUse: 一時ファイルが未追跡のままなら exit 0。`git add` した後は exit 2
    - `-a`: 追跡中の範囲のファイルを、ステージせずに作業ツリーだけで壊す。`git commit -m x` は exit 0、`git commit -am x`・`git commit -m x -a`・`git commit --all -m x` は exit 2。HEREDOC の本文に `-a` を含む `git commit -m "$(cat <<'EOF' …)"` は exit 0(ステージを調べる)
-   - HEREDOC の本文の行頭に `git mv x y` を含み、閉じの行が `)" && git push` の `git commit -m "$(cat <<'EOF' …)"`: 単独のコミットとして扱う(ステージがきれいなら exit 0)。本文の行頭が `git commit` だと exit 2(既知の制約の誤検知を確かめる)
+   - HEREDOC の本文の行頭に `git mv x y` を含み、閉じの行が `)" && git push` の `git commit -m "$(cat <<'EOF' …)"`: 単独のコミットとして扱う(ステージがきれいなら exit 0)。本文の行頭が `git commit` でも exit 0。2 行目に `git push` を置いた単独のコミットも exit 0
+   - コミットでないコマンドの中の文字列: `cat > f <<'EOF'` の本文の `git add x && git -C … commit`、`echo 'a; git commit -m b'`、`rg "x && git commit -m y" docs/`: exit 0
+   - `cd /private/tmp && git commit`: exit 2(行き先が分からない)。kn スキルの無いリポジトリへの `git -C <空のリポジトリ> add x && git -C <空のリポジトリ> commit`: exit 0
+   - `git -C "/Users/konoreiji/kin-niku-log" commit`(引用符つきのパス): ステージが壊れた状態で exit 2。`git commit -m "fix -a thing; really"`: 作業ツリーだけが壊れた状態で exit 0(引用符の中の `-a`・`;` を拾わない)
+   - `grep.column=true`・`color.grep=always` の設定(`GIT_CONFIG_COUNT` で与える)で `--check`: exit 0
    - リダイレクト: `git commit -m x 2>&1` は単独として扱う(ステージがきれいなら exit 0)
    - `--check` をリポジトリの外(scratchpad)で実行: 「調べなかった」旨を出して exit 1
    - 範囲外のファイル(`apps/` の下、`docs/issues/` の下、タスクの文書、リポジトリの外の scratchpad のファイル)の編集、`git commit` を含まない Bash(`git commit-tree`・`git log --grep commit`・`grep "git commit"` を含む)、`git merge`(`rebase`・`cherry-pick`・`revert`・`pull` はこれで代表する): 壊れた状態でも exit 0
@@ -211,9 +217,39 @@ awk / sed などで節を切り出さない(グローバルの CLAUDE.md の禁�
    - 「」の無い形: ヒットはすべて、同じファイルの中の参照(SKILL.md の「実行手順」「ルートの判断の基準」、common.md の「エスカレーション」、implement.md の「実装エージェントへの戻し方」、normal.md の「4 に戻る」)、概念としての使用(D12・D17・D18。フロー図・description・SKILL.md の common.md の紹介・common.md の「軽量ルート・運用ルート」)、ID の付いた見出しそのもの、ファイルの地図の表、本タスクと関係のない文書(docs/operations・docs/project-overview.md の数字)のどれかだった
    - 実装時の判断(D19): verify.md の「6 から 4 に戻って」も、段階の番号が変わると意味が変わるので ID にした。SKILL.md の「参照」に規約への参照を足したので、規約の節に `kn-dev-heading-ids` を付けた
 
+## 検証の結果(2026-12-18、項目 7)
+
+検証方法 6 の手動の実行。どれも期待どおりだった。入力の JSON は scratchpad に置き、一時ファイル・worktree・空のリポジトリは確かめた後に消した。
+
+- 今のリポジトリ: `--check` は「問題なし」で exit 0(common.md の書き換えの後にも流した)
+- 範囲の中の未追跡の一時ファイル(ID の重複・見出しの無い参照・地図の表の見出しの無い ID): PostToolUse は exit 2 で 3 件を `ファイル:行` つきで出した。`--check` は exit 1。`kn-dev-workflow` の表の語は拾わなかった。CLAUDE.md の編集でも exit 2(作業ツリー全体を調べる)
+- 同じ状態での exit 0: `git commit`(未追跡なのでステージには無い)、範囲外の編集(apps/・docs/issues/・タスクの文書・scratchpad)、`git commit-tree`・`git log --grep commit`・`grep "git commit"`・`git merge`、`git commit -m x 2>&1`、閉じの行に `&& git push` のある HEREDOC のコミット(本文に `-a` と行頭の `git mv`)
+- 単独でないコミットの exit 2: `git add x && git commit`・`git status; git commit`・`echo x | git commit -F -`・2 行目の `git commit`(1 回目。本文の行頭が `git commit` の HEREDOC も exit 2 だった)
+- コードレビュー第 17 回の後、コマンドの分け方を引用符・HEREDOC を解す形に直して流し直した。上の結果はすべて同じで、次が変わった・増えた:
+  - 本文の行頭が `git commit` の HEREDOC のコミット: exit 0(誤検知が無くなった)。2 行目の `git push`: exit 0
+  - コミットでないコマンドの中の文字列(`cat > f <<'EOF'` の本文の `git add x && git -C … commit`・`echo 'a; git commit -m b'`・`rg "x && git commit -m y" docs/`): exit 0
+  - `cd /private/tmp && git commit`: exit 2。kn スキルの無いリポジトリへの `add && commit`: exit 0
+  - 引用符つきの `-C` のパス: ステージが壊れた状態で exit 2。引用符の中に `-a` と `;` を含むメッセージ: 作業ツリーだけが壊れた状態で exit 0
+  - `grep.column=true`・`color.grep=always` の設定での `--check`: exit 0
+  - `bash -n` で構文エラーなし
+- コードレビュー第 18 回の後、もう一度直して流し直した。上の結果はすべて同じで、次が増えた(どれも、下の行に `git add . && git commit -m y` を置いたもの。期待は exit 2):
+  - `cat <<< "x"`・`# Don't forget to stage`・`echo "a <<b"`・`echo "$((1<<2))"`・`cat > f <<END-X` と本文と `END-X`: どれも exit 2(here-string・コメント・ダブルクォートの中の `<<`・算術式・記号を含む終わりの語で、後ろの行を読み飛ばさない)
+  - `git commit -m a && git add docs/x.md && git commit -m b`: exit 2(2 つ目のコミット)
+  - `cat > f <<\EOF` と本文の `run a; git commit later` と `EOF`: exit 0(`\EOF` の本文を読み飛ばす)
+  - `git commit -m issue#12`: exit 0(語の途中の `#` はコメントではない)
+  - `-a` の 4 件・ステージが壊れた状態の 3 件(`-m`・HEREDOC・`-C`)を流し直し、同じ結果
+- 一時ファイルを `git add` した後の exit 2: `git commit -m x`(ステージを調べた旨を出す)・`git -C <リポジトリ> commit`(cwd は /private/tmp)・`git -c k=v commit`・`GIT_X=1 git commit`
+- 走査の除外: `docs/issues/` とタスクの文書の下の一時ファイルを `git add` しても、コミット・CLAUDE.md の編集・`--check` とも exit 0
+- `-a`: 追跡中のファイルを作業ツリーだけで壊すと、`git commit -m x` は exit 0、`-am x`・`-m x -a`・`--all -m x` は exit 2(作業ツリーを調べた旨を出す)。本文に `-a` を含む HEREDOC のコミットは exit 0
+- worktree: scratchpad の detached の worktree でステージを壊すと `git -C <worktree> commit` は exit 2。メインのリポジトリのコミットは exit 0 のまま
+- kn スキルの無いリポジトリ(scratchpad で `git init`)への `git -C … commit`: exit 0
+- リポジトリの外の `--check`(`GIT_DIR` を存在しないパスにして再現): 「調べなかった」旨を出して exit 1
+- jq が無いとき: コードを読んで、`systemMessage` を stdout に出して exit 0 になることを確かめた
+- 実際のセッション: settings.json に入れた後、コードレビュー第 17 回のレビュアーの Bash(本文に「区切り + git commit」を含む HEREDOC)が、この hook に止められた。PreToolUse が今のセッションで動いていることが分かった(止められたのは #1 の誤検知で、直した)
+
 ## 既知の制約・未解決の疑問
 
-- ID の自動チェックは、Edit・MultiEdit・Write の直後と、Claude の `git commit` の前にだけ動く。Bash での変更(`git mv`・`rm` など)は、コミットの前まで分からない。ユーザーの編集・コミットと、`git merge`・`rebase`・`cherry-pick`・`revert`・`pull` のコミットは調べない(D21 (b)・D22 (b))。ユーザーの変更は `--check` で確かめる。`git commit <パス>` のようにパスを渡すコミット(`--only`・`-i` も)は、作業ツリーではなくステージした内容を調べる(パスの解釈はしない。D22 (d))。同じコマンドでつないだ `cd x && git commit` は D22 (a) で止まる。HEREDOC の閉じの行の後ろにつないだコマンド(`)" && git push` など)は見分けられず止めない(コミットの後に動くので、調べる内容には響かない)。HEREDOC の本文の行頭が `git commit` だと、単独でないとして誤って止める
+- ID の自動チェックは、Edit・MultiEdit・Write の直後と、Claude の `git commit` の前にだけ動く。Bash での変更(`git mv`・`rm` など)は、コミットの前まで分からない。ユーザーの編集・コミットと、`git merge`・`rebase`・`cherry-pick`・`revert`・`pull` のコミットは調べない(D21 (b)・D22 (b))。ユーザーの変更は `--check` で確かめる。`git commit <パス>` のようにパスを渡すコミット(`--only`・`-i` も)は、作業ツリーではなくステージした内容を調べる(パスの解釈はしない。D22 (d))。同じコマンドでつないだ `cd x && git commit` は D22 (a) で止まる。コミットとして拾うのは単位の先頭が `git` のものだけで、`env git`・`command git`・`/usr/bin/git`・サブシェル `(git commit)`・`~` を含む `-C` のパス(シェルの展開の前の文字列のまま扱う)・空白を含む引用符つきの `-C` のパス(中身を `Q` に置き換えるので行き先が分からない)はすり抜ける(グローバルの CLAUDE.md の作法どおり git を前置きなしで書き、パスをリテラルの絶対パスで書けば起きない)。コマンドの分け方が解すのは、引用符・エスケープの 1 文字・HEREDOC(`<<`・`<<-`)・here-string・コメントだけで、`$( … )` の入れ子の中の区切りは外と同じに区切り、ダブルクォートの中に `$(` と `$((` が混ざると HEREDOC を見ない。引用符の外の算術式の `<<`(`echo $((1<<2))`)と、ダブルクォートの中で `$( … )` が閉じた後の `<<`(`echo "$(date) <<x"`)は HEREDOC の始まりと取り違え、後ろの行を読み飛ばす(後ろの行のコミットを見落とす)。行末の `\`(行の継続)は解さず、そこで単位を区切る(`git commit \` の次の行の `-a` を拾わない。`FOO=1 \` の次の行の `git commit` を、前に他のコマンドがあるとして止める)。どれも、kn-commit-workflow の形(1 行の `git commit -m "$(cat <<'EOF'` と HEREDOC)では起きない(コードレビュー第 19 回)
 - ops-small.md に移る「(D9・D28)」は、過去のタスク(`docs/agent-workflow`)の design.md の D を番号だけで参照しており、どの文書の D か分からない。文面を変えない方針(要件 2)なので、本タスクでは直さない
 
 ## レビュー指摘と対応
@@ -433,6 +469,48 @@ awk / sed などで節を切り出さない(グローバルの CLAUDE.md の禁�
 | 4 | HEREDOC の確認が「本文として扱う」ことを確かめていない | 閉じの行の後ろの `git push` と、本文の行頭の `git commit`(誤検知)の確認にした | 対応済み |
 | 5 | `2>&1` などのリダイレクトまで止める | `>&`・`&>` は区切らないことにし、確認を足した | 対応済み |
 | 6 | D22 (a) の理由の「先頭かどうかだけで済む」が直した後の判定と合わない | 「先頭以外にあるか他と並んでいれば止めるだけで済む」に直した | 対応済み |
+
+### レビュー第 17 回(2026-12-18、コード。項目 7)
+
+| # | 指摘 | 対応 | 状態 |
+|---|---|---|---|
+| 1 | 区切りが引用符・HEREDOC の本文を区別せず、コミットでないコマンドまで止まる(レビュアーの Bash が実際に止められた) | コマンドを 1 文字ずつ読み、引用符と HEREDOC の本文の外だけで区切るようにした。D22 (a) を「前のコマンドだけ止める」に絞った(design.md の変更履歴) | 対応済み |
+| 2 | 単独かどうかの判定が kn スキルの有無の判定より前で、無関係なリポジトリでも止まる | 前に `cd` が無ければ、先に行き先のリポジトリを求めて kn スキルの有無を見るようにした(D21 (c) に合わせた。Claude の判断) | 対応済み |
+| 3 | `grep.column`・`color.grep` の設定で `git grep` の出力が変わり、全部が誤検知になる | `-c` で設定を固定した | 対応済み |
+| 4 | `env git`・`command git`・サブシェル・`~` を含む `-C` がすり抜ける | 既知の制約とスクリプトの冒頭の「限界」に書いた | 対応済み |
+| 5 | common.md の 2 つの箇条が impl.md の構成に無い | 構成の common.md の行に足した | 対応済み |
+| 6 | 2 行目の普通のコマンドは止まらず、design.md の例外と合わない | #1 で「後ろのコマンドは問わない」にしたので、design.md と合った | 対応済み |
+
+- lint 化の候補: なし
+
+### レビュー第 18 回(2026-12-18、コード。項目 7)
+
+| # | 指摘 | 対応 | 状態 |
+|---|---|---|---|
+| 1 | `<<<` を除く判定が 2 文字目の `<` で効かず、後ろの行を読み飛ばして見落とす | `<<<` を見つけたら 3 文字まとめて進めるようにした | 対応済み |
+| 2 | コメントのアポストロフィで引用符が始まり、後ろを見落とす | 引用符の外の、語の始まりの `#` から行末を読み飛ばすようにした | 対応済み |
+| 3 | ダブルクォートの中の `<<` を、`$(` が無くても HEREDOC とみなす | `$(` の後(`$((` は除く)に限った | 対応済み |
+| 4 | 終わりの語の読み方が狭く(`END-X`)、`\EOF` を解さない | 先頭の `\` を外し、空白・引用符・記号の前まで読むようにした | 対応済み |
+| 5 | 後ろの 2 つ目の `git commit` を調べない | コミットの単位が 2 つ以上なら止めるようにした(design.md の D22 (a) と変更履歴。Claude の判断) | 対応済み |
+| 6 | 空白を含む引用符つきの `-C` のパスは調べずに通る | 既知の制約とスクリプトの「限界」に書いた | 対応済み |
+| 7 | 長い 1 行で文字単位の処理が遅い | `commit` の語が無ければ分けずに抜けるようにした | 対応済み |
+| 8 | 項目 8 の状態と検証の結果が食い違う | 状態の欄に、確かめたことと残りを書き分けた | 対応済み |
+| 9 | 解さない形が既知の制約に無い | 既知の制約に、解す形と解さない形を書いた | 対応済み |
+
+- lint 化の候補: なし
+- 実装の戻りは第 17・18 回の 2 回([kn-dev-loop-limit] の上限は 3 回)
+
+### レビュー第 19 回(2026-12-18、コード。項目 7)
+
+| # | 指摘 | 対応 | 状態 |
+|---|---|---|---|
+| 1 | 引用符の外の算術式の `<<` と、ダブルクォートの中で `$( … )` が閉じた後の `<<` を HEREDOC と取り違え、後ろの行を見落とす | ふつうのコマンドでは出にくく(レビュアーも確度 低)、kn-commit-workflow の形では起きないので、既知の制約とスクリプトの「限界」に書いた | 対応見送り(制約として記録) |
+| 2 | 行末の `\`(行の継続)を解さない | 同上 | 対応見送り(制約として記録) |
+| 3 | スクリプト冒頭の「呼ばれ方」「限界」が実物より狭い | 2 つ目の `git commit`・コメントと、#1・#2 の制約を足した | 対応済み |
+| 4 | common.md に 2 つ目の `git commit` で止まることが無い | 足した | 対応済み |
+
+- lint 化の候補: なし
+- 前回の指摘はすべて閉じていた。今回の対応はコメントと文書だけで、実装の戻りには数えない。スクリプトの処理への指摘は、制約として記録した 2 件(確度 低)だけなので、これでレビューを閉じる
 
 ## 理解度チェック(2026-12-14)
 
