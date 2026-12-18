@@ -66,8 +66,9 @@ kn-* スキル(kn-dev-workflow・kn-task-docs・kn-code-review・kn-commit-workf
   - 全ファイルに共通の見出しを一般的に指す言及(「playbook の『読むファイル』」など)と、パスで示したファイルの中身を紹介する見出しの名前の列挙
   - スキル名だけの参照(「kn-task-docs に従う」など)
 - **見出しを変えるとき:** 文言は変えてよい。ID は変えない。見出しを消す・ID を変えるときは、その ID を `git grep` で探して参照を直す
-- **確かめ方:** 自動のチェックができるまで、変更のたびに次を流して出力を目で照らし合わせる(`<範囲>` は `.claude CLAUDE.md docs ':!docs/issues'` に、`docs/<slug>/` の除外を足したもの。タスクの文書は経緯として古い書き方を引用するので、終わったタスクも進行中のタスクも除く。例: `':!docs/adr-management' ':!docs/agent-workflow'`)
-  - 定義の一意: `git grep -n -E "^#+ .*\[kn-[a-z0-9-]+\]$" -- '.claude/**/*.md'` で、同じ ID が 2 回出ないこと
-  - 参照先の実在: `git grep -n -o -E "\[kn-[a-z0-9-]+\]" -- <範囲>` の ID が、すべて定義にあること
+- **確かめ方:** `<範囲>` は `.claude CLAUDE.md docs ':!docs/issues'` に、タスクの文書(`docs/` の直下で `design.md` を持つディレクトリ)の除外を足したもの。タスクの文書は経緯として古い書き方を引用するので、終わったタスクも進行中のタスクも除く(例: `':!docs/adr-management' ':!docs/agent-workflow'`)
+  - 定義の一意と参照先の実在(ファイルの地図の表の ID を含む): hook(`.claude/hooks/heading-id-check.sh`)が、Claude が範囲のファイルを編集した直後と、Claude の `git commit` の前に調べる。壊れていれば、編集の後は知らせ、コミットは止める。ユーザーが自分で変えた分は `bash .claude/hooks/heading-id-check.sh --check` で確かめる
+  - `git commit` は単独で実行する(前に他のコマンドをつなぐか、`git commit` を 2 つ並べると hook が止める。hook はコマンドの前に 1 回だけ動くので、前のコマンドの後の内容を調べられない)。メッセージは HEREDOC で渡す
   - 置き換え漏れ: `git grep -n -E "(kn-dev-workflow|kn-task-docs|kn-code-review|kn-commit-workflow|rules\.md|SKILL\.md|steps/|routes/)[^。]*の「" -- <範囲>` のヒットが、ファイルの地図とスキル名だけの参照を除いて無いこと
-  - grep で拾えないもの: 「」の無い参照(段階の番号・見出しの名前をそのまま書いたもの)と、ファイルの地図の表の ID(`[ ]` が無い)は、変更した行を目で確かめる
+  - hook と grep で拾えないもの: 「」の無い参照(段階の番号・見出しの名前をそのまま書いたもの)は、変更した行を目で確かめる
+  - スキルや規約の例に書く ID は、実在するものを使う(hook はコードフェンスの中の見出し・参照も数える)
